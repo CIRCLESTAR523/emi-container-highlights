@@ -2,7 +2,12 @@
 
 ## Supported versions
 
-Security support begins when EMI Highlights Plus 0.2.x is published for Minecraft 1.21.1 and NeoForge. Unpublished development artifacts and older source snapshots are not public release channels.
+Security support begins after a supported release is published:
+
+- EMI Highlights Plus 0.2.x for Minecraft 1.21.1 and NeoForge.
+- EMI Highlights Plus 0.3.x for Minecraft 1.20.1 and Forge.
+
+Unpublished development artifacts and older source snapshots are not public release channels.
 
 ## Reporting a vulnerability
 
@@ -18,7 +23,12 @@ Support is best effort. Receipt of a report does not promise a response or fix d
 
 ## 対応version
 
-Minecraft 1.21.1／NeoForge向けEMI Highlights Plus 0.2.xの公開後からセキュリティ対応を開始します。未公開の開発成果物や過去のsource snapshotは、公開releaseの配布経路ではありません。
+対応するreleaseの公開後からセキュリティ対応を開始します。
+
+- Minecraft 1.21.1／NeoForge向けEMI Highlights Plus 0.2.x。
+- Minecraft 1.20.1／Forge向けEMI Highlights Plus 0.3.x。
+
+未公開の開発成果物や過去のsource snapshotは、公開releaseの配布経路ではありません。
 
 ## 脆弱性の報告
 

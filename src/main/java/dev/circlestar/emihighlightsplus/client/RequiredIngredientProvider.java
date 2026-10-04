@@ -7,6 +7,10 @@ import net.minecraft.world.item.ItemStack;
 public interface RequiredIngredientProvider {
     Snapshot snapshot(AbstractContainerScreen<?> screen);
 
+    default Snapshot snapshotWithoutSlotInspection(AbstractContainerScreen<?> screen) {
+        return snapshot(screen);
+    }
+
     interface Snapshot {
         boolean isActive();
 
@@ -17,5 +21,7 @@ public interface RequiredIngredientProvider {
         int requiredStackCount();
 
         int suppressedSlotCount();
+
+        String debugRequiredStacks(int limit);
     }
 }

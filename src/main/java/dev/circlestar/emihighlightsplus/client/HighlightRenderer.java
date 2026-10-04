@@ -35,15 +35,25 @@ public final class HighlightRenderer {
                 Minecraft.getInstance().font,
                 target.stack(),
                 target.x(),
-                target.y()
+                target.y(),
+                // Force vanilla's +200 depth even when count=1 so bars stay above cyan.
+                target.stack().getCount() == 1 ? "" : null
         ));
     }
 
     public void renderDecorationLayer(GuiGraphics graphics, Runnable draw) {
+        renderDecorationLayer(graphics, 200.0F, draw);
+    }
+
+    public static float decorationOffset(float rendererDepth) {
+        return EMI_SLOT_OVERLAY_Z + 1.0F - rendererDepth;
+    }
+
+    public void renderDecorationLayer(GuiGraphics graphics, float rendererDepth, Runnable draw) {
         EmiDrawContext context = EmiDrawContext.wrap(graphics);
         context.push();
         try {
-            context.matrices().translate(0.0F, 0.0F, EMI_SLOT_OVERLAY_Z + 1.0F);
+            context.matrices().translate(0.0F, 0.0F, decorationOffset(rendererDepth));
             draw.run();
         } finally {
             context.pop();

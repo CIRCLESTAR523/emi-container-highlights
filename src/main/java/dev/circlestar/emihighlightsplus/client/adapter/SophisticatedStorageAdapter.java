@@ -48,7 +48,6 @@ public class SophisticatedStorageAdapter implements ContainerHighlightAdapter {
         if (!menu.isStorageInventorySlot(slot.index)
                 || !slot.isActive()
                 || slot.getItem().isEmpty()
-                || menu.isInaccessibleSlot(slot.index)
                 || slot.x == StorageScreenBase.DISABLED_SLOT_X_POS
                 || slot.x < 0
                 || slot.y < 0
@@ -94,9 +93,8 @@ public class SophisticatedStorageAdapter implements ContainerHighlightAdapter {
             }
             return method;
         } catch (NoSuchMethodException exception) {
-            EmiHighlightsPlus.LOGGER.warn(
-                    "Sophisticated Storage render replacement method was not found; upgrade replacement filtering is unavailable",
-                    exception
+            EmiHighlightsPlus.LOGGER.debug(
+                    "Sophisticated Storage render replacement method is unavailable in this version; using the legacy slot filters"
             );
             return null;
         }

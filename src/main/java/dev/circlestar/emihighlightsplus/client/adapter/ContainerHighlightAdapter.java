@@ -10,4 +10,8 @@ public interface ContainerHighlightAdapter {
     Stream<HighlightTarget> getVisibleTargets(AbstractContainerScreen<?> screen);
 
     String id();
+
+    default boolean requiresEmiSuppression() {
+        return true;
+    }
 }

@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.3.0] - Unreleased
+
+### Added
+
+- Added a Forge 1.20.1 client release with EMI Recipe Tree / Crafting Mode highlights for Sophisticated Storage and Sophisticated Backpacks.
+
+### Changed
+
+- Limited the Forge artifact's Minecraft metadata to 1.20.1 and its configuration to integrations included in the Forge build.
+- Updated the Forge build workflow to Java 17 and the repository Gradle wrapper.
+- Included the MIT license in the Forge binary.
+
+### Compatibility
+
+- Requires Minecraft 1.20.1, Forge 47.4.0 or newer, Java 17, and EMI 1.1.24 or newer on the client. Verified with Forge 47.4.0 and EMI 1.1.24.
+- Sophisticated Core, Storage, and Backpacks are optional dependencies for their respective screens.
+- Dedicated-server use is unsupported and untested. ProjectE PE1.0.1, AE2 15.4.9, and Refined Storage 1.12.4 are supported optional integrations; Project Expansion is not included.
+
+- Prioritizes required materials in ProjectE while retaining EMC order within groups; also prioritizes required materials in AE2 and RS.
+- Isolates ordinary runtime integration failures per optional integration. This is not a guarantee against fatal JVM errors or every Mod conflict.
+
 ## [0.2.1] - 2026-09-24
 
 ### Fixed

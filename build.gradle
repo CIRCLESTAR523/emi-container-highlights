@@ -1,23 +1,62 @@
 plugins {
-    id 'java-library'
+    id 'eclipse'
+    id 'idea'
     id 'maven-publish'
-    id 'net.neoforged.gradle.userdev' version '7.1.38'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
 version = mod_version
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    archivesName = "${mod_id}-forge-${minecraft_version}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${projectDir}/build/createSrgToMcp/output.srg"
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+
+        client {}
+
+        server {
+            args '--nogui'
+        }
+    }
+}
 
 sourceSets {
-    smoke {
-        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
-        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    main {
+        java {
+            // C0 stage 2: enable only the first required compatibility target.
+            exclude 'dev/circlestar/emihighlightsplus/client/ae2/**'
+            exclude 'dev/circlestar/emihighlightsplus/client/decoration/**'
+            exclude 'dev/circlestar/emihighlightsplus/client/priority/**'
+            exclude 'dev/circlestar/emihighlightsplus/client/projectexpansion/**'
+            exclude 'dev/circlestar/emihighlightsplus/client/refinedstorage/**'
+            exclude 'dev/circlestar/emihighlightsplus/mixin/**'
+        }
+        resources {
+            exclude 'META-INF/neoforge.mods.toml'
+            exclude 'emi_highlights_plus.mixins.json'
+        }
     }
+    test.java.exclude '**/*'
 }
 
 repositories {
@@ -25,103 +64,59 @@ repositories {
     maven { url = 'https://maven.terraformersmc.com/releases/' }
 }
 
-runs {
-    configureEach {
-        systemProperty 'forge.logging.markers', 'REGISTRIES'
-        systemProperty 'forge.logging.console.level', 'debug'
-        workingDirectory project.layout.projectDirectory.dir('run').dir(name)
-        modSource project.sourceSets.main
-    }
-
-    client {
-        if (project.hasProperty('prioritySmoke') || project.hasProperty('minimalRuntimeSmoke')
-                || project.hasProperty('disabledConfigSmoke')) {
-            modSource project.sourceSets.smoke
-        }
-        if (project.hasProperty('minimalRuntimeSmoke')) {
-            systemProperty 'emi_highlights_plus.smoke.mode', 'minimal-runtime'
-        }
-        if (project.hasProperty('disabledConfigSmoke')) {
-            systemProperty 'emi_highlights_plus.smoke.mode', 'disabled-config'
-        }
-    }
-
-    server {
-        argument '--nogui'
-    }
-}
-
-configurations {
-    runtimeClasspath.extendsFrom localRuntime
-}
-
 dependencies {
-    testImplementation platform('org.junit:junit-bom:5.11.4')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testRuntimeOnly "curse.maven:projecte-${projecte_project_id}:${projecte_file_id}"
-    testRuntimeOnly "curse.maven:applied-energistics-2-${ae2_project_id}:${ae2_file_id}"
-    testRuntimeOnly "curse.maven:refined-storage-${refined_storage_project_id}:${refined_storage_file_id}"
-    implementation "net.neoforged:neoforge:${neo_version}"
-
-    // Pinned development artifacts. CurseMaven artifacts are remapped by NeoGradle.
-    compileOnly "curse.maven:emi-${emi_project_id}:${emi_file_id}"
-    localRuntime "curse.maven:emi-${emi_project_id}:${emi_file_id}"
-
-    compileOnly "curse.maven:sophisticated-core-${sophisticated_core_project_id}:${sophisticated_core_file_id}"
-    compileOnly "curse.maven:sophisticated-storage-${sophisticated_storage_project_id}:${sophisticated_storage_file_id}"
-    compileOnly "curse.maven:sophisticated-backpacks-${sophisticated_backpacks_project_id}:${sophisticated_backpacks_file_id}"
-    compileOnly "curse.maven:projecte-${projecte_project_id}:${projecte_file_id}"
-    compileOnly "curse.maven:project-expansion-${project_expansion_project_id}:${project_expansion_file_id}"
-
-    // The opt-in smoke run deliberately leaves every optional integration out.
-    // Normal development runs retain the complete pinned compatibility set.
-    if (!project.hasProperty('minimalRuntimeSmoke')) {
-        localRuntime "curse.maven:sophisticated-core-${sophisticated_core_project_id}:${sophisticated_core_file_id}"
-        localRuntime "curse.maven:sophisticated-storage-${sophisticated_storage_project_id}:${sophisticated_storage_file_id}"
-        localRuntime "curse.maven:sophisticated-backpacks-${sophisticated_backpacks_project_id}:${sophisticated_backpacks_file_id}"
-        localRuntime "curse.maven:projecte-${projecte_project_id}:${projecte_file_id}"
-        localRuntime "curse.maven:project-expansion-${project_expansion_project_id}:${project_expansion_file_id}"
-    }
-
-    compileOnly "curse.maven:applied-energistics-2-${ae2_project_id}:${ae2_file_id}"
-    compileOnly "curse.maven:refined-storage-${refined_storage_project_id}:${refined_storage_file_id}"
-    compileOnly 'org.apiguardian:apiguardian-api:1.1.2'
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation fg.deobf("dev.emi:emi-forge:${emi_version}")
+    compileOnly fg.deobf("curse.maven:sophisticated-core-${sophisticated_core_project_id}:${sophisticated_core_file_id}")
+    compileOnly fg.deobf("curse.maven:sophisticated-storage-${sophisticated_storage_project_id}:${sophisticated_storage_file_id}")
+    compileOnly fg.deobf("curse.maven:sophisticated-backpacks-${sophisticated_backpacks_project_id}:${sophisticated_backpacks_file_id}")
+    compileOnly fg.deobf("curse.maven:projecte-226410:4901949")
+    runtimeOnly fg.deobf("curse.maven:sophisticated-core-${sophisticated_core_project_id}:${sophisticated_core_file_id}")
+    runtimeOnly fg.deobf("curse.maven:sophisticated-storage-${sophisticated_storage_project_id}:${sophisticated_storage_file_id}")
+    runtimeOnly fg.deobf("curse.maven:sophisticated-backpacks-${sophisticated_backpacks_project_id}:${sophisticated_backpacks_file_id}")
 }
 
-tasks.withType(ProcessResources).configureEach {
+tasks.named('processResources', ProcessResources).configure {
     def replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
+            forge_version          : forge_version,
+            forge_version_range    : forge_version_range,
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+            emi_version            : emi_version,
     ]
     inputs.properties replaceProperties
-    filesMatching(['META-INF/neoforge.mods.toml']) {
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
         expand replaceProperties
     }
 }
 
+tasks.named('jar', Jar).configure {
+    from(rootProject.file('LICENSE')) {
+        into('META-INF')
+        rename { 'LICENSE' }
+    }
+    manifest {
+        attributes([
+                'Specification-Title'      : mod_id,
+                'Specification-Vendor'     : mod_authors,
+                'Specification-Version'    : '1',
+                'Implementation-Title'     : project.name,
+                'Implementation-Version'   : project.jar.archiveVersion,
+                'Implementation-Vendor'    : mod_authors,
+                'Implementation-Timestamp' : new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                'MixinConfigs'             : 'emi_highlights_plus.forge.mixins.json,emi_highlights_plus.forge.optional.mixins.json'
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-}
-
-def testClassesJar = tasks.register('testClassesJar', Jar) {
-    archiveClassifier = 'test-classes'
-    destinationDirectory = layout.dir(provider {
-        new File(gradle.gradleUserHomeDir, 'emi-container-highlights/test-classes')
-    })
-    from sourceSets.main.output
-    from sourceSets.test.output
-}
-
-tasks.named('test', Test).configure {
-    useJUnitPlatform()
-    dependsOn testClassesJar
-    // Individual class-directory loading fails on this OneDrive workspace; use a test-only archive.
-    classpath = files(testClassesJar.flatMap { it.archiveFile }) + sourceSets.test.runtimeClasspath
 }

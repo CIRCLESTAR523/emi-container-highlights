@@ -13,16 +13,12 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.2.1'
-      - name: Generate wrapper if missing
-        run: test -f gradlew || gradle wrapper
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
       - name: Build
-        run: ./gradlew clean build --no-configuration-cache --no-build-cache --no-parallel --project-prop=neogradle.subsystems.decompiler.enabled=false --stacktrace
+        run: ./gradlew clean build --no-configuration-cache --no-build-cache --no-parallel --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: emi-highlights-plus

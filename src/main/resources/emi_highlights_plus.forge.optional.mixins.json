@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.circlestar.emihighlightsplus.client.compatforge",
+  "plugin": "dev.circlestar.emihighlightsplus.client.compatforge.OptionalCompatMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "client": ["AE2HighlightMixin", "AE2RepoPriorityMixin", "RSGridScreenMixin", "RSGridHighlightMixin", "RSGridViewPriorityMixin", "ProjectETransmutationPriorityMixin"]
+}

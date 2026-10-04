@@ -6,10 +6,12 @@ import dev.circlestar.emihighlightsplus.client.adapter.ContainerHighlightAdapter
 import dev.circlestar.emihighlightsplus.client.adapter.HighlightTarget;
 import dev.circlestar.emihighlightsplus.config.ClientConfig;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.neoforged.neoforge.client.event.ContainerScreenEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraftforge.client.event.ContainerScreenEvent;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 public final class ClientHighlightHandler {
     private static final long DEBUG_INTERVAL_NANOS = TimeUnit.SECONDS.toNanos(5);
@@ -40,29 +42,33 @@ public final class ClientHighlightHandler {
             return;
         }
 
-        RequiredIngredientProvider.Snapshot snapshot = ingredientProvider.snapshot(screen);
+        RequiredIngredientProvider.Snapshot snapshot = adapter.requiresEmiSuppression()
+                ? ingredientProvider.snapshot(screen)
+                : ingredientProvider.snapshotWithoutSlotInspection(screen);
         if (!snapshot.isActive()) {
+            logDebug(screen, adapter, snapshot, List.of(), 0);
             return;
         }
 
         List<HighlightTarget> visibleTargets = adapter.getVisibleTargets(screen).toList();
         int highlighted = 0;
         for (HighlightTarget target : visibleTargets) {
-            if (snapshot.wasSuppressedByEmi(target.slot()) && snapshot.isRequired(target.stack())) {
+            if ((!adapter.requiresEmiSuppression() || snapshot.wasSuppressedByEmi(target.slot()))
+                    && snapshot.isRequired(target.stack())) {
                 renderer.render(event.getGuiGraphics(), target);
                 renderer.renderDecorations(event.getGuiGraphics(), target);
                 highlighted++;
             }
         }
 
-        logDebug(screen, adapter, snapshot, visibleTargets.size(), highlighted);
+        logDebug(screen, adapter, snapshot, visibleTargets, highlighted);
     }
 
     private void logDebug(
             AbstractContainerScreen<?> screen,
             ContainerHighlightAdapter adapter,
             RequiredIngredientProvider.Snapshot snapshot,
-            int visibleTargets,
+            List<HighlightTarget> visibleTargets,
             int highlighted
     ) {
         if (!ClientConfig.DEBUG.get()) {
@@ -74,13 +80,22 @@ public final class ClientHighlightHandler {
         }
         lastDebugLog = now;
         EmiHighlightsPlus.LOGGER.info(
-                "Highlight debug: screen={}, adapter={}, visibleStorageSlots={}, requiredStacks={}, emiSuppressedSlots={}, highlighted={}",
+                "Highlight debug: screen={}, adapter={}, active={}, visibleStorageSlots={}, requiredStacks={}, emiSuppressedSlots={}, highlighted={}, visibleSample={}, requiredSample={}",
                 screen.getClass().getName(),
                 adapter.id(),
-                visibleTargets,
+                snapshot.isActive(),
+                visibleTargets.size(),
                 snapshot.requiredStackCount(),
                 snapshot.suppressedSlotCount(),
-                highlighted
+                highlighted,
+                visibleTargets.stream()
+                        .limit(8)
+                        .map(target -> BuiltInRegistries.ITEM.getKey(target.stack().getItem())
+                                + "x" + target.stack().getCount()
+                                + " nbt=" + target.stack().getTag()
+                                + " required=" + snapshot.isRequired(target.stack()))
+                        .collect(Collectors.joining(", ", "[", visibleTargets.size() > 8 ? ", ...]" : "]")),
+                snapshot.debugRequiredStacks(8)
         );
     }
 }

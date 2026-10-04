@@ -5,7 +5,11 @@ import dev.circlestar.emihighlightsplus.client.adapter.AdapterRegistry;
 import dev.circlestar.emihighlightsplus.client.adapter.SophisticatedBackpackAdapter;
 import dev.circlestar.emihighlightsplus.client.adapter.SophisticatedStorageAdapter;
 import dev.circlestar.emihighlightsplus.client.emi.EmiRequiredIngredientProvider;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.common.MinecraftForge;
+import dev.circlestar.emihighlightsplus.client.emi.EmiInventorySourceFilter;
+import dev.circlestar.emihighlightsplus.config.ClientConfig;
+import dev.emi.emi.api.EmiApi;
+import net.p3pp3rf1y.sophisticatedcore.common.gui.StorageContainerMenuBase;
 
 final class SophisticatedStorageClientCompat {
     private SophisticatedStorageClientCompat() {
@@ -32,6 +36,15 @@ final class SophisticatedStorageClientCompat {
                 adapters,
                 renderer
         );
-        NeoForge.EVENT_BUS.addListener(handler::onContainerForeground);
+        EmiInventorySourceFilter.register(menu -> ClientConfig.ENABLED.get()
+                && menu instanceof StorageContainerMenuBase<?>
+                && EmiApi.getHandledScreen() != null
+                && adapters.find(EmiApi.getHandledScreen()).isPresent(), (menu, sources) -> {
+            StorageContainerMenuBase<?> storageMenu = (StorageContainerMenuBase<?>) menu;
+            return sources.stream()
+                    .filter(slot -> !storageMenu.isStorageInventorySlot(slot.index))
+                    .toList();
+        });
+        MinecraftForge.EVENT_BUS.addListener(handler::onContainerForeground);
     }
 }
