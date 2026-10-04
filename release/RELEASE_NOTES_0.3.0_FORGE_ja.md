@@ -1,8 +1,7 @@
 # EMI Highlights Plus 0.3.0 — Forge版リリースノート
 
 - リリース種別：Stable
-- 状態：公開候補。残留リスクの承認・最終C3確認は未完了です。
-- 公開日：未公開（公開時に確定）
+- 公開日：2026-10-04
 - 前version：0.2.1（NeoForge 1.21.1向け。Loader別の成果物です）
 
 ## 概要
@@ -53,7 +52,7 @@ Forge版としての初回リリースです。Sophisticated、ProjectE、AE2、
 
 ## ダウンロードとサポート
 
-- ダウンロード：公開承認待ち
+- ダウンロード：https://github.com/CIRCLESTAR0523/emi-highlights-plus/releases/tag/v0.3.0
 - Issue・サポート：https://github.com/CIRCLESTAR0523/emi-highlights-plus/issues
 - 成果物：`emi_highlights_plus-forge-1.20.1-0.3.0.jar`
 - サイズ：77,234 bytes

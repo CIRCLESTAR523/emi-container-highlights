@@ -1,7 +1,7 @@
 # EMI Highlights Plus 0.3.0 Forge Patch Notes
 
-- Release type: Stable (publication candidate; not yet published)
-- Release date: Not published; set on publication
+- Release type: Stable
+- Release date: 2026-10-04
 - Previous version: 0.2.1 (NeoForge 1.21.1; first Forge release)
 - Supported Minecraft: 1.20.1
 - Supported loader: Forge 47.4.0 (verified)

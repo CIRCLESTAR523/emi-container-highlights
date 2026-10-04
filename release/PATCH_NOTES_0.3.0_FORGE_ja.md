@@ -1,7 +1,7 @@
 # EMI Highlights Plus 0.3.0 Forge版 パッチノート
 
-- リリース種別：Stable（公開候補・未公開）
-- 公開日：未公開（公開時に確定）
+- リリース種別：Stable
+- 公開日：2026-10-04
 - 前version：0.2.1（NeoForge 1.21.1向け。Forge版は初回）
 - 対応Minecraft：1.20.1
 - 対応Loader：Forge 47.4.0（検証済み）

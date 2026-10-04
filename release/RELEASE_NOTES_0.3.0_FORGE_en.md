@@ -1,8 +1,7 @@
 # EMI Highlights Plus 0.3.0 — Forge Release Notes
 
 - Release type: Stable
-- Status: Release candidate; residual-risk approval and final C3 checks are pending.
-- Release date: Not published; set on publication
+- Release date: 2026-10-04
 - Previous version: 0.2.1 (NeoForge 1.21.1; a different loader build)
 
 ## Overview
@@ -51,7 +50,7 @@ This is the first Forge release. The client config includes per-integration swit
 
 ## Download and Support
 
-- Download: Pending publication approval
+- Download: https://github.com/CIRCLESTAR0523/emi-highlights-plus/releases/tag/v0.3.0
 - Issues and support: https://github.com/CIRCLESTAR0523/emi-highlights-plus/issues
 - Artifact: `emi_highlights_plus-forge-1.20.1-0.3.0.jar`
 - Size: 77,234 bytes
